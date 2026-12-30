@@ -1,0 +1,492 @@
+# 🔐 SOLUCIONES - EJERCICIOS SEMANA 1
+
+## ⚠️ ADVERTENCIA IMPORTANTE
+
+**NO ABRAS ESTE ARCHIVO HASTA QUE HAYAS INTENTADO RESOLVER LOS EJERCICIOS.**
+
+Está bien no lograrlo a la primera. Está bien atascarse.
+Lo que NO está bien es no intentarlo.
+
+Reglas:
+1. Intenta cada ejercicio al menos 15 minutos antes de ver la solución
+2. Si ves una solución, cierra este archivo e intenta escribirla DE MEMORIA
+3. No copies/pegues - escribe el código TÚ MISMO
+
+---
+
+## NIVEL 1: FUNDAMENTOS
+
+### Ejercicio 1: Filtrado Básico
+```csharp
+var mayoresDeEdad = estudiantes.Where(e => e.Edad >= 18).ToList();
+
+Console.WriteLine($"\n📌 EJERCICIO 1: {mayoresDeEdad.Count} estudiantes mayores de edad");
+foreach (var est in mayoresDeEdad)
+{
+    Console.WriteLine(est);
+}
+```
+
+**Por qué funciona:**
+- `Where()` filtra elementos que cumplen la condición
+- `e => e.Edad >= 18` es la expresión lambda (condición)
+- `ToList()` convierte el resultado a una lista concreta
+
+---
+
+### Ejercicio 2: Proyección Simple
+```csharp
+List<string> soloNombres = estudiantes.Select(e => e.Nombre).ToList();
+
+Console.WriteLine($"\n📌 EJERCICIO 2: Lista de nombres");
+foreach (var nombre in soloNombres)
+{
+    Console.WriteLine($"  - {nombre}");
+}
+```
+
+**Por qué funciona:**
+- `Select()` transforma cada elemento
+- `e => e.Nombre` extrae solo la propiedad Nombre
+- El resultado es `IEnumerable<string>` que convertimos a `List<string>`
+
+---
+
+### Ejercicio 3: Búsqueda Específica
+```csharp
+Estudiante estudiante5 = estudiantes.FirstOrDefault(e => e.Id == 5);
+
+if (estudiante5 != null)
+{
+    Console.WriteLine($"\n📌 EJERCICIO 3: {estudiante5}");
+}
+```
+
+**Por qué funciona:**
+- `FirstOrDefault()` devuelve el primer elemento que cumple la condición
+- Si no encuentra, devuelve `null` (en vez de lanzar excepción como `First()`)
+- Siempre verifica si es `null` antes de usar
+
+**Alternativa con First() (menos segura):**
+```csharp
+try
+{
+    Estudiante estudiante5 = estudiantes.First(e => e.Id == 5);
+    Console.WriteLine($"\n📌 EJERCICIO 3: {estudiante5}");
+}
+catch (InvalidOperationException)
+{
+    Console.WriteLine("No se encontró el estudiante con Id 5");
+}
+```
+
+---
+
+## NIVEL 2: COMBINACIONES
+
+### Ejercicio 4: Filtrar y Ordenar
+```csharp
+var backendOrdenados = estudiantes
+    .Where(e => e.Curso == "Backend .NET")
+    .OrderByDescending(e => e.Calificacion)
+    .ToList();
+
+Console.WriteLine($"\n📌 EJERCICIO 4: Estudiantes Backend ordenados por nota");
+foreach (var est in backendOrdenados)
+{
+    Console.WriteLine(est);
+}
+```
+
+**Por qué funciona:**
+- Primero filtra con `Where()` (solo Backend .NET)
+- Luego ordena con `OrderByDescending()` (de mayor a menor calificación)
+- El orden importa: es más eficiente filtrar primero
+
+**Variante ordenando ascendente:**
+```csharp
+var backendOrdenadosAsc = estudiantes
+    .Where(e => e.Curso == "Backend .NET")
+    .OrderBy(e => e.Calificacion) // De menor a mayor
+    .ToList();
+```
+
+---
+
+### Ejercicio 5: Proyección Compleja
+```csharp
+var reporte = estudiantes.Select(e => new
+{
+    Nombre = e.Nombre,
+    Curso = e.Curso,
+    Aprobado = e.Calificacion >= 7.0m
+}).ToList();
+
+Console.WriteLine($"\n📌 EJERCICIO 5: Reporte de aprobados");
+foreach (var item in reporte)
+{
+    Console.WriteLine($"{item.Nombre} ({item.Curso}) - {(item.Aprobado ? "✅ Aprobado" : "❌ Reprobado")}");
+}
+```
+
+**Por qué funciona:**
+- `new { ... }` crea un tipo anónimo
+- Las propiedades se pueden calcular: `Aprobado = e.Calificacion >= 7.0m`
+- El operador ternario `condición ? siTrue : siFalse` es perfecto para estos casos
+
+**Variante con clase explícita:**
+```csharp
+public class ReporteEstudiante
+{
+    public string Nombre { get; set; }
+    public string Curso { get; set; }
+    public bool Aprobado { get; set; }
+}
+
+var reporte2 = estudiantes.Select(e => new ReporteEstudiante
+{
+    Nombre = e.Nombre,
+    Curso = e.Curso,
+    Aprobado = e.Calificacion >= 7.0m
+}).ToList();
+```
+
+---
+
+### Ejercicio 6: Agregaciones
+```csharp
+decimal promedioGeneral = estudiantes.Average(e => e.Calificacion);
+
+Console.WriteLine($"\n📌 EJERCICIO 6: Promedio general = {promedioGeneral:F2}");
+
+// BONUS: Promedio solo de Backend .NET
+decimal promedioBackend = estudiantes
+    .Where(e => e.Curso == "Backend .NET")
+    .Average(e => e.Calificacion);
+
+Console.WriteLine($"Promedio Backend .NET = {promedioBackend:F2}");
+```
+
+**Por qué funciona:**
+- `Average()` calcula el promedio de todos los elementos
+- `Average(e => e.Propiedad)` especifica qué propiedad promediar
+- Se puede combinar con `Where()` para promediar solo ciertos elementos
+
+**Otras agregaciones útiles:**
+```csharp
+// Suma total
+decimal sumaCalificaciones = estudiantes.Sum(e => e.Calificacion);
+
+// Máximo
+decimal mejorNota = estudiantes.Max(e => e.Calificacion);
+
+// Mínimo
+decimal peorNota = estudiantes.Min(e => e.Calificacion);
+
+// Cantidad
+int totalEstudiantes = estudiantes.Count();
+int backendCount = estudiantes.Count(e => e.Curso == "Backend .NET");
+```
+
+---
+
+## NIVEL 3: DICCIONARIOS
+
+### Ejercicio 7: Crear Diccionario
+```csharp
+Dictionary<int, Estudiante> diccionarioEstudiantes = estudiantes.ToDictionary(
+    e => e.Id,      // Key selector
+    e => e          // Value selector (objeto completo)
+);
+
+Console.WriteLine($"\n📌 EJERCICIO 7: Diccionario creado con {diccionarioEstudiantes.Count} elementos");
+
+// Prueba de acceso rápido
+if (diccionarioEstudiantes.ContainsKey(3))
+{
+    Console.WriteLine($"Acceso directo al estudiante 3: {diccionarioEstudiantes[3].Nombre}");
+}
+
+// Acceso seguro con TryGetValue
+if (diccionarioEstudiantes.TryGetValue(5, out Estudiante est5))
+{
+    Console.WriteLine($"Estudiante 5: {est5.Nombre}");
+}
+```
+
+**Por qué funciona:**
+- `ToDictionary()` convierte una lista en diccionario
+- Primer parámetro: función que selecciona la clave
+- Segundo parámetro: función que selecciona el valor
+- Las claves DEBEN ser únicas (si hay duplicados, lanza excepción)
+
+**Variante guardando solo el nombre:**
+```csharp
+Dictionary<int, string> diccionarioNombres = estudiantes.ToDictionary(
+    e => e.Id,
+    e => e.Nombre  // Solo guardamos el nombre
+);
+```
+
+---
+
+### Ejercicio 8: Agrupar con GroupBy
+```csharp
+var estudiantesPorCurso = estudiantes.GroupBy(e => e.Curso);
+
+Console.WriteLine($"\n📌 EJERCICIO 8: Estudiantes agrupados por curso");
+foreach (var grupo in estudiantesPorCurso)
+{
+    Console.WriteLine($"\n{grupo.Key}: {grupo.Count()} estudiantes");
+    foreach (var est in grupo)
+    {
+        Console.WriteLine($"  - {est.Nombre}");
+    }
+}
+```
+
+**Por qué funciona:**
+- `GroupBy()` agrupa elementos por una propiedad
+- Devuelve `IEnumerable<IGrouping<TKey, TElement>>`
+- Cada grupo tiene `.Key` (el valor de agrupación) y elementos (los objetos)
+
+**Variante: Convertir a Dictionary de listas**
+```csharp
+Dictionary<string, List<Estudiante>> dictPorCurso = estudiantes
+    .GroupBy(e => e.Curso)
+    .ToDictionary(
+        g => g.Key,
+        g => g.ToList()
+    );
+
+// Uso:
+foreach (var kvp in dictPorCurso)
+{
+    Console.WriteLine($"{kvp.Key}: {kvp.Value.Count} estudiantes");
+}
+```
+
+**Variante: Agrupar y calcular estadísticas**
+```csharp
+var estadisticasPorCurso = estudiantes
+    .GroupBy(e => e.Curso)
+    .Select(g => new
+    {
+        Curso = g.Key,
+        Cantidad = g.Count(),
+        PromedioCalificacion = g.Average(e => e.Calificacion),
+        MejorEstudiante = g.OrderByDescending(e => e.Calificacion).First().Nombre
+    });
+
+foreach (var stat in estadisticasPorCurso)
+{
+    Console.WriteLine($"{stat.Curso}: {stat.Cantidad} estudiantes, promedio {stat.PromedioCalificacion:F2}, mejor: {stat.MejorEstudiante}");
+}
+```
+
+---
+
+## NIVEL 4: DESAFÍOS
+
+### Ejercicio 9: Consulta Compleja
+```csharp
+var top3 = estudiantes
+    .Where(e => e.Edad >= 18)                   // 1. Filtrar mayores de edad
+    .OrderByDescending(e => e.Calificacion)      // 2. Ordenar por calificación (mayor a menor)
+    .Take(3)                                     // 3. Tomar los primeros 3
+    .Select(e => new                             // 4. Proyectar solo lo que necesitamos
+    {
+        e.Nombre,
+        e.Edad,
+        e.Calificacion
+    })
+    .ToList();
+
+Console.WriteLine($"\n📌 EJERCICIO 9: TOP 3 mejores estudiantes mayores de edad");
+foreach (var est in top3)
+{
+    Console.WriteLine($"{est.Nombre} - {est.Edad} años - Nota: {est.Calificacion}");
+}
+```
+
+**Por qué este orden:**
+1. `Where()` primero - reduce el conjunto de datos
+2. `OrderByDescending()` segundo - ordena solo los mayores de edad
+3. `Take(3)` tercero - nos quedamos con los top 3
+4. `Select()` al final - proyectamos solo lo necesario
+
+**Variante mostrando la posición:**
+```csharp
+var top3ConPosicion = estudiantes
+    .Where(e => e.Edad >= 18)
+    .OrderByDescending(e => e.Calificacion)
+    .Take(3)
+    .Select((e, index) => new  // Select con índice
+    {
+        Posicion = index + 1,
+        e.Nombre,
+        e.Calificacion
+    });
+
+foreach (var item in top3ConPosicion)
+{
+    Console.WriteLine($"{item.Posicion}. {item.Nombre} - {item.Calificacion:F2}");
+}
+```
+
+---
+
+### Ejercicio 10: Diccionario Avanzado
+```csharp
+// Paso 1: Crear diccionario de promedios
+Dictionary<string, decimal> promediosPorCurso = estudiantes
+    .GroupBy(e => e.Curso)
+    .ToDictionary(
+        g => g.Key,
+        g => g.Average(e => e.Calificacion)
+    );
+
+Console.WriteLine($"\n📌 EJERCICIO 10: Promedios por curso");
+foreach (var kvp in promediosPorCurso)
+{
+    Console.WriteLine($"{kvp.Key}: {kvp.Value:F2}");
+}
+
+// Paso 2: Encontrar el mejor curso
+var mejorCurso = promediosPorCurso
+    .OrderByDescending(kvp => kvp.Value)
+    .First();
+
+Console.WriteLine($"\n🏆 Mejor curso: {mejorCurso.Key} con promedio {mejorCurso.Value:F2}");
+```
+
+**Por qué funciona:**
+- Primero agrupa por curso con `GroupBy()`
+- Convierte cada grupo en entrada de diccionario
+- Key = nombre del curso
+- Value = promedio de calificaciones del grupo
+- Luego ordena el diccionario por valor y toma el primero
+
+**Variante más compacta (sin diccionario intermedio):**
+```csharp
+var mejorCursoDirecto = estudiantes
+    .GroupBy(e => e.Curso)
+    .Select(g => new
+    {
+        Curso = g.Key,
+        Promedio = g.Average(e => e.Calificacion)
+    })
+    .OrderByDescending(x => x.Promedio)
+    .First();
+
+Console.WriteLine($"Mejor curso: {mejorCursoDirecto.Curso} ({mejorCursoDirecto.Promedio:F2})");
+```
+
+**Variante: Peor y mejor curso**
+```csharp
+var rankingCursos = estudiantes
+    .GroupBy(e => e.Curso)
+    .Select(g => new
+    {
+        Curso = g.Key,
+        Promedio = g.Average(e => e.Calificacion),
+        Cantidad = g.Count()
+    })
+    .OrderByDescending(x => x.Promedio)
+    .ToList();
+
+Console.WriteLine("\n📊 Ranking de cursos:");
+for (int i = 0; i < rankingCursos.Count; i++)
+{
+    var curso = rankingCursos[i];
+    Console.WriteLine($"{i + 1}. {curso.Curso}: {curso.Promedio:F2} ({curso.Cantidad} estudiantes)");
+}
+```
+
+---
+
+## 💡 PATRONES ADICIONALES
+
+### Encontrar duplicados
+```csharp
+var nombresDuplicados = estudiantes
+    .GroupBy(e => e.Nombre)
+    .Where(g => g.Count() > 1)
+    .Select(g => g.Key);
+```
+
+### Paginación
+```csharp
+int paginaActual = 2;
+int porPagina = 3;
+
+var pagina = estudiantes
+    .Skip((paginaActual - 1) * porPagina)
+    .Take(porPagina)
+    .ToList();
+```
+
+### Encontrar elementos que NO están en otra lista
+```csharp
+var idsAprobados = new List<int> { 1, 3, 5, 7 };
+
+var reprobados = estudiantes
+    .Where(e => !idsAprobados.Contains(e.Id))
+    .ToList();
+```
+
+### Combinar dos listas (JOIN)
+```csharp
+var cursos = new List<(string Nombre, int Duracion)>
+{
+    ("Backend .NET", 6),
+    ("Frontend React", 4),
+    ("DevOps", 3)
+};
+
+var estudiantesConDuracion = estudiantes
+    .Join(
+        cursos,
+        e => e.Curso,           // Key selector de estudiantes
+        c => c.Nombre,          // Key selector de cursos
+        (e, c) => new           // Resultado
+        {
+            e.Nombre,
+            e.Curso,
+            DuracionMeses = c.Duracion
+        }
+    );
+```
+
+---
+
+## 🎓 CONCEPTOS CLAVE PARA RECORDAR
+
+1. **Where() vs Select():**
+   - Where filtra (menos elementos)
+   - Select transforma (diferentes elementos)
+
+2. **First() vs FirstOrDefault():**
+   - First() lanza excepción si no encuentra
+   - FirstOrDefault() devuelve null/default
+
+3. **List vs Dictionary:**
+   - List para iterar/filtrar/ordenar
+   - Dictionary para búsquedas rápidas por clave
+
+4. **GroupBy():**
+   - Devuelve grupos (IGrouping)
+   - Cada grupo tiene Key y elementos
+   - Útil para estadísticas por categoría
+
+5. **Orden de operaciones LINQ:**
+   - Where → OrderBy → Select → ToList
+   - Filtrar primero, transformar último
+
+---
+
+**Recuerda:** Estas soluciones son UNA forma de resolver los ejercicios.
+Puede haber otras formas igualmente válidas. Lo importante es que ENTIENDAS
+por qué funciona cada línea de código.
+
+Ahora cierra este archivo y reconstruye las soluciones de memoria. 🚀
