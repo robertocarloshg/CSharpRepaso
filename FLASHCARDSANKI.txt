@@ -1,0 +1,65 @@
+# FLASHCARDS - LISTAS, DICCIONARIOS Y LAMBDA
+# Formato: Pregunta;Respuesta
+# Para importar en Anki: File > Import > selecciona este archivo
+
+¿Cuál es la sintaxis básica de una expresión lambda en C#?;(parámetros) => expresión<br>Ejemplo: x => x > 5
+
+¿Diferencia entre First() y FirstOrDefault()?;First() lanza excepción si no encuentra elemento<br>FirstOrDefault() devuelve null/default si no encuentra
+
+¿Cómo filtrar una lista con LINQ?;lista.Where(x => condición).ToList()<br>Ejemplo: numeros.Where(n => n > 5)
+
+¿Cómo obtener solo cierta propiedad de objetos?;lista.Select(x => x.Propiedad)<br>Ejemplo: estudiantes.Select(e => e.Nombre)
+
+¿Cómo ordenar ascendente y descendente?;Ascendente: OrderBy(x => x)<br>Descendente: OrderByDescending(x => x)
+
+¿Cómo contar elementos que cumplen condición?;lista.Count(x => condición)<br>Ejemplo: estudiantes.Count(e => e.Edad > 18)
+
+¿Cómo verificar si ALGÚN elemento cumple condición?;lista.Any(x => condición)<br>Devuelve true/false<br>Más rápido que Count() > 0
+
+¿Cómo verificar si TODOS los elementos cumplen condición?;lista.All(x => condición)<br>Ejemplo: numeros.All(n => n > 0)
+
+¿Cuándo usar List vs Dictionary?;List: iterar, filtrar, ordenar<br>Dictionary: búsquedas frecuentes por clave (O(1) vs O(n))
+
+¿Cómo crear un Dictionary<K,V>?;var dict = new Dictionary<int, string>();<br>dict.Add(clave, valor);<br>o dict[clave] = valor;
+
+¿Cómo acceder a un Dictionary de forma segura?;if (dict.TryGetValue(key, out var value))<br>{<br>    // usar value<br>}<br>Evita excepciones
+
+¿Cómo convertir List a Dictionary?;lista.ToDictionary(<br>    x => x.Clave,<br>    x => x.Valor<br>)
+
+¿Cómo agrupar elementos por propiedad?;lista.GroupBy(x => x.Propiedad)<br>Devuelve IGrouping<TKey, TElement>
+
+¿Cómo obtener el promedio de una lista?;lista.Average()<br>o lista.Average(x => x.Propiedad)
+
+¿Cómo obtener TOP N elementos?;lista.OrderByDescending(x => x.Valor)<br>.Take(N)<br>.ToList()
+
+¿Cuál es el orden eficiente en LINQ?;1. Where() (filtrar primero)<br>2. OrderBy() (ordenar menos elementos)<br>3. Select() (proyectar al final)<br>4. ToList() (solo si necesario)
+
+¿Diferencia entre ToList() y no usarlo?;Sin ToList(): lazy evaluation (se ejecuta cada vez que iteras)<br>Con ToList(): ejecuta UNA vez y guarda resultado
+
+¿Cómo eliminar elementos de lista mientras iteras?;❌ NO: foreach + Remove()<br>✅ SÍ: lista.RemoveAll(x => condición)<br>o crear nueva lista con Where()
+
+¿Sintaxis de lambda con múltiples parámetros?;(a, b) => expresión<br>Ejemplo: (x, y) => x + y
+
+¿Sintaxis de lambda con bloque de código?;x => {<br>    var temp = x * 2;<br>    return temp > 10;<br>}
+
+¿Cómo recorrer un Dictionary?;foreach (var kvp in dict)<br>{<br>    // kvp.Key y kvp.Value<br>}
+
+¿Qué devuelve GroupBy?;IEnumerable<IGrouping<TKey, TElement>><br>Cada grupo tiene .Key y elementos
+
+¿Cómo obtener elemento con valor máximo?;lista.OrderByDescending(x => x.Valor).First()<br>o lista.MaxBy(x => x.Valor) en C# 10+
+
+¿Diferencia entre Select() y Where()?;Where(): FILTRA elementos (devuelve subconjunto)<br>Select(): TRANSFORMA elementos (proyección)
+
+¿Cómo saltar N elementos?;lista.Skip(N)<br>Útil para paginación con Take()
+
+¿Método más eficiente para verificar existencia?;Any(x => condición)<br>Más rápido que Count() > 0 (para en el primero)
+
+¿Cómo combinar Where y Select?;lista.Where(condición).Select(transformación)<br>Ejemplo: numeros.Where(n > 5).Select(n => n * 2)
+
+¿Qué es una expresión lambda?;Función anónima inline<br>Sintaxis: parámetros => expresión<br>Usada en LINQ y delegates
+
+¿ContainsKey vs TryGetValue en Dictionary?;ContainsKey: solo verifica<br>TryGetValue: verifica Y obtiene valor (más eficiente si necesitas ambas)
+
+¿Cómo obtener valores únicos?;lista.Distinct()<br>Elimina duplicados
+
+¿Diferencia entre Count y Count()?;Count: propiedad (cantidad total)<br>Count(condición): método (cantidad que cumple condición)
